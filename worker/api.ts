@@ -168,7 +168,7 @@ const hasMagic = (bytes: Uint8Array, magic: readonly number[], offset = 0): bool
   bytes.length >= offset + magic.length && magic.every((byte, index) => bytes[offset + index] === byte);
 
 /**
- * Pure so it's unit-testable without a real request/R2. `contentType` is
+ * Pure so it's unit-testable without a real request/KV. `contentType` is
  * checked as a fast, cheap signal; the magic-byte sniff is what's actually
  * trusted against the upload being a PNG or WebP — the sniffed type (not the
  * client-sent header) is what callers should persist.

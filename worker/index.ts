@@ -219,12 +219,19 @@ async function getPourImage(env: Env, rawCode: string, pourId: string): Promise<
     .first<{ image_key: string | null }>();
   if (!pour || !pour.image_key) return fail("Imagem não encontrada", 404);
 
-  const object = await env.BOTTLE_IMAGES.get(pour.image_key);
-  if (!object) return fail("Imagem não encontrada", 404);
+  const { value, metadata } = await env.BOTTLE_IMAGES.getWithMetadata(pour.image_key, {
+    type: "arrayBuffer",
+  });
+  if (!value) return fail("Imagem não encontrada", 404);
 
-  return new Response(object.body, {
+  const contentType =
+    metadata && typeof (metadata as Record<string, unknown>).contentType === "string"
+      ? ((metadata as Record<string, unknown>).contentType as string)
+      : "image/png";
+
+  return new Response(value, {
     headers: {
-      "Content-Type": object.httpMetadata?.contentType ?? "image/png",
+      "Content-Type": contentType,
       // Safe to cache forever: the key changes on every reupload.
       "Cache-Control": "public, max-age=31536000, immutable",
     },
@@ -259,10 +266,10 @@ async function putPourImage(
   if ("error" in validated) return fail(validated.error, 400);
 
   // Extension and stored metadata both come from the sniffed type, not the
-  // client-sent header, so neither the key nor R2's metadata can be spoofed.
+  // client-sent header, so neither the key nor KV's metadata can be spoofed.
   const extension = validated.contentType === "image/webp" ? "webp" : "png";
   const key = `${pourId}-${Date.now()}.${extension}`;
-  await env.BOTTLE_IMAGES.put(key, bytes, { httpMetadata: { contentType: validated.contentType } });
+  await env.BOTTLE_IMAGES.put(key, bytes, { metadata: { contentType: validated.contentType } });
 
   const result = await env.DB.prepare(
     "UPDATE pours SET image_key = ? WHERE id = ? AND event_id = ?",

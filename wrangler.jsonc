@@ -1,24 +1,31 @@
 {
-  "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "wine-tasting",
-  "main": "./worker/index.ts",
-  // Past 2025-04-01, so navigation requests are served straight from static
-  // assets and never reach the Worker. Only /api/* costs an invocation.
-  "compatibility_date": "2026-09-06",
-  "assets": {
-    // Do NOT set "directory" — the Vite plugin fills it from the client build.
-    // Do NOT set "run_worker_first" — on the free tier it turns free asset
-    // requests into billable invocations that 429. See ADR-0001.
-    "not_found_handling": "single-page-application"
-  },
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "wine-tasting",
-      "database_id": "d190723b-ee84-4fdb-8e0d-a4c3decf612b"
-    }
-  ],
-  "r2_buckets": [
-    { "binding": "BOTTLE_IMAGES", "bucket_name": "wine-tasting-bottle-images" }
-  ]
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "wine-tasting",
+	"main": "./worker/index.ts",
+	// Past 2025-04-01, so navigation requests are served straight from static
+	// assets and never reach the Worker. Only /api/* costs an invocation.
+	"compatibility_date": "2026-09-06",
+	"assets": {
+		// Do NOT set "directory" — the Vite plugin fills it from the client build.
+		// Do NOT set "run_worker_first" — on the free tier it turns free asset
+		// requests into billable invocations that 429. See ADR-0001.
+		"not_found_handling": "single-page-application"
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "wine-tasting",
+			"database_id": "d190723b-ee84-4fdb-8e0d-a4c3decf612b"
+		}
+	],
+	"kv_namespaces": [
+		// Local-dev placeholder id — Miniflare simulates KV locally from the
+		// binding alone, no real Cloudflare namespace needed for that. A real
+		// remote namespace must be created (`wrangler kv namespace create
+		// BOTTLE_IMAGES`) and this id swapped in before `npm run deploy`.
+		{
+			"binding": "BOTTLE_IMAGES",
+			"id": "cc915d4eb03544ee88199a43bb1724bb"
+		}
+	]
 }
