@@ -6,6 +6,11 @@ shareable carousel of their impressions. The interface is in Brazilian Portugues
 
 **Live: https://wine-tasting.araraquarawinexp.workers.dev**
 
+<p>
+  <img src="docs/screenshots/pour.png" width="280" alt="The pour currently being served">
+  <img src="docs/screenshots/rate.png" width="280" alt="Rating a wine on plain-language axes">
+</p>
+
 ## What it does
 
 - **Organizers** create an Event, set its lineup of wines, and generate a QR code for it. A passcode
